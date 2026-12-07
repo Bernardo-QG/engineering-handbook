@@ -19,6 +19,9 @@ Una regla nueva sube la versión menor; quitar o cambiar el sentido de una regla
 - COD-001: en sistemas con negocio en español, los términos de negocio se quedan en español (PHP-022).
 - PHP-009: las clases salen de la base canónica (PHP-016), ya no de la instalación más avanzada.
 - PHP-004: define qué significa migrar un archivo.
+- PHP-011: excepción para lo que no es pantalla (PDF, descargas).
+- PHP-017: el ejemplo ya no usa el nombre de una entidad.
+- PHP-018: ubica `Session`, `Validator`, `Html`, `Paginator` y `ReportExporter` en las capas.
 - DB-003: ninguna política de escritura para el rol `anon`; RLS activo no basta.
 - COD-001: lo nuevo en inglés; lo existente en español no se renombra solo por idioma, se traduce al reescribirlo.
 - WEB-005 y WEB-006: `og:image`, `og:url` y `canonical` van con URL absoluta.

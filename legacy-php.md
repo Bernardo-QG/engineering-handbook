@@ -114,7 +114,7 @@ En archivos migrados, toda consulta pasa por `Sql::run()` (SELECT), `Sql::uno()`
 
 ### PHP-011 · Todo módulo arranca con el guard — DEBE
 
-En archivos migrados, la primera línea después del encabezado incluye `clases/guard_modulo.php`, que inicia la sesión, valida que el usuario esté autenticado, carga las clases comunes y las dependencias que declare el módulo.
+En archivos migrados, la primera línea después del encabezado incluye `clases/guard_modulo.php`, que inicia la sesión, valida que el usuario esté autenticado, carga las clases comunes y las dependencias que declare el módulo. Excepción: lo que no es pantalla (PDF, descargas) no usa el guard, porque este imprime el menú; valida la sesión al inicio e incluye solo lo que ocupa.
 
 **Por qué:** la validación de sesión no depende de que cada archivo la copie bien.
 
@@ -178,17 +178,17 @@ Lo que cambia por entidad (montos, correos, mensajes, tipo de aviso, tokens) se 
 
 **Por qué:** en cuanto una clase común tiene un cambio local deja de ser común, y la siguiente mejora ya no se puede copiar sin perder ese cambio.
 
-✔ La clase lee `Utils::config("AVISO", "swal")` y lunma tiene `"AVISO" => "alert"` en su `clases/config_entidad.php`
+✔ La clase lee `Utils::config("AVISO", "swal")` y una entidad tiene `"AVISO" => "alert"` en su `clases/config_entidad.php`
 ✘ Cambiar `swal` por `alert` dentro de `alerta_sistema.php` de una entidad
 
 ### PHP-018 · Capas y dependencias — DEBE
 
 Las clases se ordenan en capas y una clase solo incluye clases de su misma capa o de una inferior, siempre con `if (!class_exists(...))`:
 
-1. Utilidades: `Utils`, `Texto`
+1. Utilidades: `Utils`, `Texto`, `Session`, `Validator`, `Html`
 2. Depuración: `Logger`
 3. Acceso: `Sql`, `ClienteHttp`
-4. Servicios: `CorreoService`, servicios de PLD
+4. Servicios: `Paginator`, `ReportExporter`, `CorreoService`, servicios de PLD
 
 **Por qué:** sin autoload, un árbol de includes desordenado provoca redeclaraciones y dependencias circulares; si una capa baja necesita a una alta, la clase está mal ubicada.
 
