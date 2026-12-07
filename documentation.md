@@ -11,9 +11,9 @@ Todo proyecto tiene un `README.md` con: qué es, cómo correrlo y cómo está or
 ✔ Descripción en dos líneas, comandos para correrlo, árbol de carpetas principal
 ✘ Historia del proyecto, badges y secciones vacías "Próximamente"
 
-### DOC-002 · CHANGELOG — DEBE
+### DOC-002 · CHANGELOG en lo que publica versiones — DEBE
 
-`CHANGELOG.md` en formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), en español, con la sección `[Sin publicar]` arriba y las versiones con fecha. En proyectos con un formato propio y mucho tiempo, se respeta el existente.
+Un proyecto que publica versiones lleva `CHANGELOG.md` en formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), en español, con la sección `[Sin publicar]` arriba y las versiones con fecha. En proyectos con un formato propio y mucho tiempo, se respeta el existente. Los demás no lo necesitan: basta el historial de git.
 
 **Por qué:** el historial de git es para el código; el CHANGELOG es para quien usa el proyecto.
 

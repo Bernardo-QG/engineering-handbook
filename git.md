@@ -58,7 +58,7 @@ No se hace `push --force` sobre `main` ni se reescriben commits ya subidos.
 
 ### GIT-007 · .gitignore desde el primer commit — DEBE
 
-Todo repositorio arranca con `.gitignore` que excluye secretos (`.env`, `.env.*`), dependencias (`node_modules/`, `vendor/`), configuración del editor y archivos del sistema (`Thumbs.db`, `.DS_Store`).
+Todo repositorio arranca con `.gitignore` que excluye secretos (`.env`, `.env.*`, con la excepción `!.env.example`), dependencias (`node_modules/`, `vendor/`), configuración del editor y archivos del sistema (`Thumbs.db`, `.DS_Store`).
 
 **Por qué:** lo que entra una vez al historial ya no se saca limpio.
 

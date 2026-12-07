@@ -2,19 +2,29 @@
 
 Reglas y buenas prácticas con las que trabajo en mis proyectos personales. Responde una sola pregunta: **¿cómo trabajo?**
 
-Cada proyecto adopta solo los módulos que ocupa. Las reglas sirven para aplicarlas a mano o como instrucciones para una IA.
+Las reglas sirven para trabajar a mano o con agentes de IA. Unas aplican siempre; las demás, solo en los proyectos que las ocupan.
 
 ## Módulos
 
+**Base, en todos los proyectos:**
+
 | Módulo | Prefijo | Cubre |
 |---|---|---|
+| [workflow](workflow.md) | WRK | Cómo se trabaja una tarea, a mano o con un agente |
 | [git](git.md) | GIT | Commits, ramas y versiones |
 | [code](code.md) | COD | Nombres, comentarios y estilo |
 | [documentation](documentation.md) | DOC | README, CHANGELOG y ADR |
 | [security](security.md) | SEC | Secretos y datos sensibles |
-| [web](web.md) | WEB | Sitios estáticos y su publicación |
-| [database](database.md) | DB | Esquema, migraciones y consultas |
-| [legacy-php](legacy-php.md) | PHP | Sistemas PHP 5 sin control de versiones |
+
+**Específicos, según el proyecto:**
+
+| Módulo | Prefijo | Para proyectos con |
+|---|---|---|
+| [web](web.md) | WEB | Sitios estáticos |
+| [database](database.md) | DB | Base de datos propia |
+| [legacy-php](legacy-php.md) | PHP | PHP 5 heredado, sin control de versiones |
+
+Si una regla específica contradice a una base, gana la específica.
 
 ## Formato de una regla
 
@@ -35,14 +45,31 @@ Niveles de obligación ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119)):
 - **DEBERÍA**: lo normal; se puede omitir con una razón clara.
 - **PUEDE**: opcional.
 
+Si un proyecto no cumple un DEBE, anota en su documentación el motivo y la fecha; así se sabe que fue una decisión y no un descuido.
+
 Los IDs no se reutilizan. Si una regla se elimina, su ID queda retirado.
 
 ## Uso con IA
 
-El archivo global de Claude (`~/.claude/CLAUDE.md`) apunta a este repositorio, de modo que cualquier proyecto lo sigue sin copiarlo. En un proyecto basta con citar el ID de la regla (por ejemplo, "aplica GIT-001").
+El archivo global de Claude (`~/.claude/CLAUDE.md`) carga los módulos base en cualquier proyecto. Los específicos se cargan desde el `CLAUDE.md` de cada proyecto, para que un agente solo lea lo que le toca. Un cambio en el handbook aplica desde la siguiente sesión, sin instalar nada.
 
-Claude lee los archivos al iniciar cada sesión, así que un cambio en el handbook aplica desde la siguiente sin instalar nada. En una computadora nueva:
+En una computadora nueva:
 
 1. Clonar el repositorio en `~/Desktop/PROJECTS/engineering-handbook`.
-2. Agregar a `~/.claude/CLAUDE.md` la importación del handbook: `@~/Desktop/PROJECTS/engineering-handbook/README.md` y una línea igual por cada módulo que deba aplicarse siempre (por ejemplo `.../git.md`).
-3. Para traer cambios hechos en otra computadora: `git pull`.
+2. Poner en `~/.claude/CLAUDE.md` los módulos base:
+
+   ```
+   @~/Desktop/PROJECTS/engineering-handbook/workflow.md
+   @~/Desktop/PROJECTS/engineering-handbook/git.md
+   @~/Desktop/PROJECTS/engineering-handbook/code.md
+   @~/Desktop/PROJECTS/engineering-handbook/documentation.md
+   @~/Desktop/PROJECTS/engineering-handbook/security.md
+   ```
+
+3. En la raíz de cada proyecto, un `CLAUDE.md` con sus módulos específicos. Por ejemplo, en un sistema PHP heredado:
+
+   ```
+   @~/Desktop/PROJECTS/engineering-handbook/legacy-php.md
+   ```
+
+Para traer cambios hechos en otra computadora: `git pull`.

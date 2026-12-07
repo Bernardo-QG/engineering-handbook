@@ -18,9 +18,9 @@ Cada archivo modificado lleva al inicio una línea por cambio, la más reciente 
 
 ### PHP-002 · Respaldo antes de reestructurar — DEBE
 
-Antes de migrar o reescribir un archivo se crea `<archivo>_RESPALDO.php` con el original intacto.
+Antes de migrar o reescribir un archivo se crea `<archivo>_RESPALDO.php` con el original intacto. Se borra cuando la versión nueva ya pasó un cierre de mes sin problemas.
 
-**Por qué:** es la única forma de volver atrás si algo falla en producción.
+**Por qué:** es la única forma de volver atrás si algo falla en producción, y hay procesos que solo corren a fin de mes. Después, el respaldo solo estorba.
 
 ✔ `reportes.php` → `reportes_RESPALDO.php` + nuevo `reportes.php`
 ✘ Sobrescribir el archivo sin copia
@@ -36,12 +36,12 @@ No se usa sintaxis posterior a PHP 5.4: sin `??`, sin `...`, sin tipos escalares
 
 ### PHP-004 · Migración gradual — DEBE
 
-Solo se migra el archivo que se toca por un requerimiento. Migrar significa llevarlo a las clases comunes (PHP-009 a PHP-011). Cada instalación usa lo que existe en ella: donde aún no hay clases comunes, se siguen usando las funciones viejas y no se incluye la carpeta nueva.
+Solo se migra lo que toca un requerimiento, y eso se migra completo. Si la instalación aún no tiene las clases comunes, en el mismo cambio se copian de la base (PHP-016), se quitan del archivo de funciones viejo las que ahora vienen de ellas y la pantalla tocada pasa a usarlas (PHP-009 a PHP-011). Lo que no se toca sigue con sus funciones viejas.
 
-**Por qué:** migrar todo de golpe es imposible sin git ni pruebas; mezclar versiones de una misma función provoca redeclaraciones.
+**Por qué:** migrar todo de golpe es imposible sin git ni pruebas, pero si lo que se toca no se mejora, la migración nunca avanza.
 
-✔ Usar `ConsultaSQL()` en una instalación que aún no tiene `Sql::`
-✘ Incluir `clases/funcionesarmadas/` donde ya están declaradas las funciones viejas
+✔ Un ticket en una pantalla: llegan las clases comunes y esa pantalla usa `Sql::run()`
+✘ Incluir `clases/funcionesarmadas/` sin quitar las funciones viejas (redeclaración) · migrar de paso diez pantallas que nadie pidió
 
 ### PHP-005 · No asumir que las instalaciones son iguales — DEBE
 
@@ -63,7 +63,7 @@ Las listas largas de reportes o consultas viven en `<archivo>_config.php` y la p
 
 ### PHP-007 · Probar el cambio aparte antes de reemplazar — DEBERÍA
 
-Un cambio grande se prueba en una copia con otro nombre (`reporte2.php`) antes de reemplazar el archivo que usan los usuarios.
+Un cambio grande se prueba en una copia con otro nombre (`reporte2.php`) antes de reemplazar el archivo que usan los usuarios. Si lo que se reemplaza es una función o clase común, se compara su salida con la de la versión anterior usando los mismos datos; cada diferencia se explica o se corrige.
 
 **Por qué:** sin ambiente de pruebas, la copia es la única forma de validar en el servidor real sin afectar a nadie.
 
@@ -126,33 +126,24 @@ include("clases/guard_modulo.php");
 // ✘ session_start(); include(...); if (!isset($_SESSION[...])) ... copiado en cada archivo
 ```
 
+### PHP-012 · Consultas manuales con red — DEBE
 
-### PHP-012 · Base explícita en consultas manuales — DEBE
+En consultas manuales a un servidor con varias instalaciones, cada tabla lleva el nombre de la base (`base.tabla`). Antes de un `UPDATE` o `DELETE` se corre el `SELECT` con el mismo `WHERE` y se guardan las filas que van a cambiar.
 
-En consultas manuales a un servidor con varias instalaciones, cada tabla lleva el nombre de la base (`base.tabla`).
+**Por qué:** varias bases comparten servidor y esquema, así que una consulta en la base equivocada devuelve datos válidos pero de otro cliente; y un `WHERE` mal escrito no avisa.
 
-**Por qué:** varias bases comparten servidor y esquema; una consulta en la base equivocada devuelve datos válidos pero de otro cliente, y la conclusión sale mal sin ningún error.
-
-✔ `SELECT * FROM cliente.grupomenu;`
-✘ `SELECT * FROM grupomenu;` con la base que haya quedado seleccionada
+✔ `SELECT * FROM cliente.grupomenu WHERE IdGrupo = 5;` → 3 filas, las esperadas → `DELETE FROM cliente.grupomenu WHERE IdGrupo = 5;`
+✘ `DELETE FROM grupomenu WHERE IdGrupo = 5;` con la base que haya quedado seleccionada
 
 ### PHP-013 · Una funcionalidad existe si cumple las tres capas — DEBE
 
-Para afirmar que una instalación tiene una funcionalidad se verifican: la opción en el menú de la base (`mymenugenerador.external_link`), el archivo en el servidor y el permiso del perfil (`grupomenu`).
+Para afirmar que una instalación tiene una funcionalidad se verifican: la opción en el menú de la base (`mymenugenerador.external_link`), el archivo en el servidor y el permiso del perfil (`grupomenu`). El archivo se busca en la lista del servidor, no en la copia local, que solo tiene lo que se ha tocado.
 
 **Por qué:** el menú puede apuntar a archivos que no existen, un archivo puede existir sin opción de menú y una opción puede no estar asignada al perfil que la necesita.
 
 ✔ "Reportes PLD: opción en el menú, `reporteslavadodedinero.php` en el servidor, asignada a Oficial de Cumplimiento"
-✘ "Sí existe, está el archivo en la carpeta"
-
-### PHP-014 · Inventario del servidor, no de la copia local — DEBE
-
-Antes de concluir que un archivo existe o falta, se toma la lista de archivos del servidor de esa instalación.
-
-**Por qué:** la copia local solo tiene lo que se ha tocado por requerimientos y no refleja lo instalado.
-
 ✔ `find . -type f -iname '*.php' -printf '%P\t%s\t%TY-%Tm-%Td\n' | sort > ~/<instalacion>_php.txt`
-✘ Revisar solo la carpeta local y reportar como faltante lo que no aparece
+✘ "Sí existe, está el archivo en la carpeta"
 
 ### PHP-015 · Auditoría: entregable externo separado del análisis interno — DEBERÍA
 
@@ -213,15 +204,6 @@ Un método que regresa una colección regresa `array()` vacío ante error o sin 
 ✔ `Sql::run()` sin resultados → `array()`
 ✘ Regresar `null` y obligar a cada llamada a validar antes del `foreach`
 
-### PHP-021 · Orden de migración — DEBERÍA
-
-Se migra primero lo que no depende de nada: utilidades y servicios aislados (correo, HTTP, búsqueda en listas, alertas). Después las pantallas, por requerimiento. El motor genérico de formularios y tablas (`creaformulario()`, `accionregistros()`) y el archivo de procedimientos generales van al final.
-
-**Por qué:** cada pieza migrada se apoya en las anteriores; empezar por el motor genérico obliga a tocar todas las pantallas a la vez.
-
-✔ `pld.php` → clases de servicio, y luego las pantallas de PLD que se toquen
-✘ Reescribir `accionregistros()` mientras hay pantallas que no usan `Sql`
-
 ### PHP-022 · Idioma de los nombres: patrón en inglés, negocio en español — DEBE
 
 Un nombre se arma con palabras de tres tipos:
@@ -263,3 +245,21 @@ Se sigue PSR-1 y, donde PSR-1 no dice nada, lo que ya usa SICAP:
 
 ✔ `class Validator` en `validator.php` con `public static function checkField($pField, $pValue, $pRules)` · `Session::definePost()`
 ✘ `class validaciones` en `Validaciones.php` · `ValidationHelperManager::doValidateFieldData()` · `Ses::dp()`
+
+### PHP-024 · Respetar la codificación de la instalación — DEBE
+
+Cada instalación conserva la codificación de sus archivos y de su conexión (latin1 o UTF-8). Un archivo se guarda en la que ya tiene, y las clases comunes toman la de la conexión de la configuración (PHP-017).
+
+**Por qué:** si la página, la conexión y el archivo no coinciden, los acentos y la ñ salen mal en pantalla o, peor, se guardan mal.
+
+✔ `"CHARSET" => ""` en una instalación latin1, para que `Sql` no cambie la conexión
+✘ Abrir un archivo ISO-8859-1 y guardarlo en UTF-8
+
+### PHP-025 · Subir en orden — DEBE
+
+Antes de subir se busca en el servidor que ninguna clase o función nueva choque con otra del mismo nombre. Primero se sube lo que otros archivos necesitan (configuración y clases) y al final la pantalla.
+
+**Por qué:** los archivos se suben uno por uno con usuarios trabajando; una pantalla que llega antes que su clase da error 500.
+
+✔ `grep -rniE --include=*.php 'class +Html\b' .` sin resultados → `config_entidad.php` → `html.php` → la pantalla
+✘ Subir primero la pantalla

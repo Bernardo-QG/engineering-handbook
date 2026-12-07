@@ -11,15 +11,18 @@ Variables, funciones, archivos y tablas nuevas van en inglés, con nombres que d
 ✔ Función nueva `calculateMonthlyBalance()` junto a la existente `DameNombre()`
 ✘ `calc2()` · `$datos` · renombrar 70 funciones en un solo commit
 
-### COD-002 · Un comentario por función — DEBE
+### COD-002 · Comentario donde el nombre no alcanza — DEBERÍA
 
-Cada función lleva un comentario breve que explica qué hace y por qué existe, no cómo lo hace línea por línea.
+Una función lleva un comentario breve cuando su nombre y sus parámetros no bastan para saber qué hace o por qué existe. Explica el porqué, no el cómo línea por línea.
 
-**Por qué:** el código ya dice el cómo; el porqué se pierde si no se escribe.
+**Por qué:** el código ya dice el cómo; el porqué se pierde si no se escribe, y un comentario que repite el nombre solo hace ruido.
 
 ```php
 // ✔ Agrupa las alertas por persona y periodo: la UIF pide un solo reporte por socio al mes.
 function groupAlerts(...)
+
+// ✔ (sin comentario)
+function closeForm()
 
 // ✘ Recorre el arreglo y suma 1
 function groupAlerts(...)
